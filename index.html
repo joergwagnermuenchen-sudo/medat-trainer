@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MedAT Trainer</title>
+<meta name="claude:search" content="Lern-Workspace zur Vorbereitung auf den MedAT-Aufnahmetest mit einer Kachel pro Aufgabentyp. Module: Wortflüssigkeit (vertauschte Buchstaben, Anfangsbuchstabe ankreuzen) und Zahlenfolgen (die nächsten zwei Zahlen einer Reihe finden), jeweils Multiple Choice mit drei Schwierigkeitsstufen, Auflösen-Button, optionalem Timer und Auswertung. Rot-weißes, klares Design mit großen Kacheln.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<meta name="theme-color" content="#c8102e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MedAT">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#140a0c);--ink:light-dark(#141012,#f6eef0);--mute:light-dark(#5d5357,#b9aaae);
+--red:#c8102e;--redd:light-dark(#9e0c24,#e0324e);--pink:light-dark(#ffe1e6,#3a1219);--card:light-dark(#f6f3f4,#211417);
+--line:light-dark(#e4dcde,#3b2a2e);--ok:light-dark(#0a7a4b,#3fcf8e);--okbg:light-dark(#dcf5e9,#10301f);--bad:light-dark(#c8102e,#ff6b80);--badbg:light-dark(#ffe1e6,#3a1219)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+h2{font-size:clamp(26px,3.4vw,38px);font-weight:800}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+a{color:inherit}
+[hidden]{display:none!important}
+
+/* Kopf */
+.top{background:var(--red);color:#fff;padding-top:calc(clamp(28px,4vw,56px) + env(safe-area-inset-top,0px))}
+.band:last-child{padding-bottom:calc(clamp(28px,4vw,56px) + env(safe-area-inset-bottom,0px))}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.top p{font-size:18px;max-width:34em;margin:14px 0 0;opacity:.95}
+.hero{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.hero span{width:clamp(48px,7vw,74px);aspect-ratio:1;display:grid;place-items:center;background:#fff;color:var(--red);font-weight:800;font-size:clamp(26px,4vw,42px);border-radius:12px;box-shadow:0 6px 0 #8a0b20}
+.hero span:nth-child(odd){transform:rotate(-5deg)}.hero span:nth-child(3n){transform:rotate(4deg) translateY(6px)}
+.hero .k{background:#141012;color:#fff;box-shadow:0 6px 0 #000}
+@media(max-width:760px){.top .wrap{grid-template-columns:minmax(0,1fr)}.hero{justify-content:flex-start}}
+
+/* Kacheln */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-top:22px}
+.tile{display:flex;flex-direction:column;gap:8px;text-align:left;background:var(--card);border:0;border-radius:16px;padding:20px;min-height:170px;text-decoration:none}
+.tile h3{font-size:22px}
+.tile p{margin:0;color:var(--mute);font-size:15px}
+.tile .tag{margin-top:auto;font-size:14px;font-weight:600;color:var(--mute)}
+.tile.live{background:var(--ink);color:var(--bg)}
+.tile.live p,.tile.live .tag{color:inherit;opacity:.8}
+.tile.live .tag{opacity:1;color:#ff8a9c}
+.tile.live:hover{background:var(--red);color:#fff}
+.tile.live:hover .tag{color:#fff}
+.grp{font-size:15px;font-weight:600;color:var(--mute);margin:30px 0 0}
+
+/* Übung */
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.back{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:none;color:#fff}
+.seg{display:flex;flex-wrap:wrap;gap:6px;background:rgba(0,0,0,.18);padding:5px;border-radius:14px}
+.seg button{border:0;background:transparent;color:#fff;border-radius:10px;padding:8px 14px;min-height:44px;text-align:left;line-height:1.2}
+.seg button small{display:block;font-size:13px;opacity:.85}
+.seg button[aria-pressed=true]{background:#fff;color:var(--red);font-weight:600}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:2px solid currentColor;background:transparent;border-radius:12px;padding:9px 16px;min-height:44px;font-weight:600}
+.btn:disabled{opacity:.35;cursor:default}
+.btn.solid{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.top .btn{color:#fff}
+.timer{font-variant-numeric:tabular-nums;font-weight:800;font-size:22px;min-width:4.2em}
+.timer.low{color:#ffd6dd}
+label.chk{display:inline-flex;gap:8px;align-items:center;min-height:44px;font-weight:600}
+label.chk input{width:20px;height:20px;accent-color:#fff}
+
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+.dots button{width:36px;height:36px;border-radius:9px;border:2px solid var(--line);background:var(--bg);font-weight:600;font-size:14px}
+.dots button.cur{border-color:var(--ink)}
+.dots button.r{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.dots button.f{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.dots button.s{background:var(--card);color:var(--mute);text-decoration:line-through}
+
+.task{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+@media(max-width:820px){.task{grid-template-columns:minmax(0,1fr)}}
+.label{font-weight:600;color:var(--mute);margin:0 0 12px}
+.tiles{display:flex;flex-wrap:wrap;gap:8px}
+.tiles span{width:clamp(40px,6.4vw,62px);aspect-ratio:1;display:grid;place-items:center;border-radius:10px;background:var(--pink);color:var(--redd);font-weight:800;font-size:clamp(22px,3.6vw,34px);box-shadow:0 4px 0 color-mix(in srgb,var(--red) 45%,transparent);font-variant-numeric:tabular-nums}
+.tiles.num span{width:auto;min-width:clamp(48px,7vw,66px);aspect-ratio:auto;height:clamp(48px,7vw,66px);padding:0 10px;font-size:clamp(20px,3vw,30px)}
+.tiles .q{background:transparent;border:2px dashed var(--red);box-shadow:none}
+.sol{margin-top:22px;padding:16px 18px;border-radius:14px;background:var(--card)}
+.sol b{font-size:clamp(24px,3.4vw,34px);letter-spacing:.04em}
+.sol b i{font-style:normal;color:var(--red);text-decoration:underline 3px}
+.sol p{margin:6px 0 0}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:14px;align-items:center;text-align:left;border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:10px 14px;min-height:56px}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt .l{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--card);font-weight:800;font-size:15px}
+.opt .v{font-weight:800;font-size:24px;font-variant-numeric:tabular-nums}
+.opt .v.t{font-size:16px;font-weight:600}
+.opt.pick{border-color:var(--bad);background:var(--badbg)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt:disabled{cursor:default}
+.fb{min-height:28px;font-weight:600;margin:14px 0 0}
+.fb.r{color:var(--ok)}.fb.f{color:var(--bad)}
+.nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+
+.sum{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(18px,3vw,40px);align-items:start}
+@media(max-width:820px){.sum{grid-template-columns:minmax(0,1fr)}}
+.big{font-size:clamp(64px,10vw,110px);font-weight:800;line-height:1;color:var(--red)}
+.meter{height:14px;border-radius:7px;background:var(--card);overflow:hidden;margin:14px 0}
+.meter i{display:block;height:100%;background:var(--red)}
+.rows{display:grid;gap:6px}
+.row{display:grid;grid-template-columns:2.4em minmax(0,1fr) minmax(0,1fr) 6.5em;gap:10px;align-items:center;padding:8px 12px;border-radius:10px;background:var(--card);font-size:15px}
+.row .w{font-weight:800;letter-spacing:.04em}
+.row .st{font-weight:600;text-align:right}
+.row.r .st{color:var(--ok)}.row.f .st{color:var(--bad)}.row.s .st{color:var(--mute)}
+@media(max-width:520px){.row{grid-template-columns:2em minmax(0,1fr) 5.5em}.row .sc{display:none}}
+.note{font-size:14px;color:var(--mute);margin-top:18px}
+.info{background:var(--card)}
+.info .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+.info h3{font-size:18px;margin-bottom:6px}
+.info p{margin:0;color:var(--mute);font-size:15px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<!-- Übersicht -->
+<main id="home">
+  <header class="top band">
+    <div class="wrap">
+      <div>
+        <h1>MedAT Trainer</h1>
+        <p>Dein Übungsplatz für den Aufnahmetest Medizin in Österreich. Wähle einen Aufgabentyp und trainiere in deinem Tempo.</p>
+      </div>
+      <div class="hero" aria-hidden="true"><span>T</span><span class="k">D</span><span>E</span><span>M</span><span class="k">A</span></div>
+    </div>
+  </header>
+  <section class="band">
+    <div class="wrap">
+      <h2>Aufgabentypen</h2>
+      <div id="tiles"></div>
+    </div>
+  </section>
+</main>
+
+<!-- Übungsansicht (für alle Module) -->
+<main id="quiz" hidden>
+  <header class="top band">
+    <div class="wrap" style="display:block">
+      <div class="bar">
+        <a class="back" href="#">← Übersicht</a>
+        <div class="ctl">
+          <label class="chk"><input type="checkbox" id="useTimer"> MedAT-Zeit</label>
+          <span class="timer" id="timer" hidden>20:00</span>
+          <button class="btn" id="newRound">Neue Runde</button>
+        </div>
+      </div>
+      <h1 style="margin-top:14px" id="qTitle">Übung</h1>
+      <div class="bar" style="margin-top:18px">
+        <div class="seg" id="levels" role="group" aria-label="Schwierigkeit"></div>
+      </div>
+    </div>
+  </header>
+
+  <section class="band" id="play">
+    <div class="wrap">
+      <div class="dots" id="dots" aria-label="Aufgaben"></div>
+      <div class="task">
+        <div>
+          <p class="label" id="taskNo">Aufgabe 1</p>
+          <div class="tiles" id="stim"></div>
+          <div class="sol" id="sol" hidden></div>
+          <div class="nav">
+            <button class="btn" id="reveal">Auflösen</button>
+            <button class="btn" id="prev">← Zurück</button>
+            <button class="btn solid" id="next">Weiter →</button>
+          </div>
+        </div>
+        <div>
+          <p class="label" id="qAsk">Wähle die richtige Antwort.</p>
+          <div class="opts" id="opts"></div>
+          <p class="fb" id="fb" aria-live="polite"></p>
+        </div>
+      </div>
+      <p class="note">Tastatur: A–E wählt eine Antwort, ← → blättert, L löst auf.</p>
+    </div>
+  </section>
+
+  <section class="band" id="result" hidden>
+    <div class="wrap sum">
+      <div>
+        <h2>Auswertung</h2>
+        <div class="big" id="score">0</div>
+        <div class="meter"><i id="meter" style="width:0"></i></div>
+        <p id="verdict"></p>
+        <div class="nav">
+          <button class="btn solid" id="again">Neue Runde</button>
+          <button class="btn" id="review">Aufgaben ansehen</button>
+        </div>
+      </div>
+      <div class="rows" id="rows"></div>
+    </div>
+  </section>
+
+  <section class="band info">
+    <div class="wrap" id="info"></div>
+  </section>
+</main>
+
+<script>
+{
+/* ---------- Hilfen ---------- */
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+const R=(a,b)=>a+rnd(b-a+1);
+const pick=a=>a[rnd(a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const LET='ABCDE', NONE='Keine der Antwortmöglichkeiten ist richtig';
+
+/* =====================================================
+   Modul: Wortflüssigkeit
+   ===================================================== */
+const WORDS=`Ameise Ananas Apfelbaum Apotheke Arterie Ausflug Autobahn Badewanne Bahnhof Ballon Banane Baustelle Becken Begriff Beispiel Bericht Bibliothek Bleistift Blumentopf Brieftaube Brille Burgruine Computer Dachboden Delfin Diagnose Drache Eichhorn Einladung Eisberg Elefant Erdbeere Fahrrad Fallschirm Fenster Fernseher Feuerwehr Flamingo Flugzeug Forelle Frosch Garten Gedanke Gehirn Gelenk Gemeinde Gewitter Giraffe Gitarre Gletscher Glocke Handschuh Harmonie Hausaufgabe Hebamme Heizung Himbeere Hormon Hubschrauber Hummel Kaktus Kalender Kamera Kaninchen Kapitel Karotte Kartoffel Kastanie Kissen Klavier Knoblauch Knochen Koffer Kompass Kontinent Krankenhaus Krokodil Kuchen Laterne Lawine Leiter Leuchtturm Libelle Lineal Lokomotive Magnet Mandarine Marmelade Matratze Medizin Melodie Mikroskop Muskel Nachbar Nashorn Notizbuch Obstgarten Organismus Orchester Paprika Papagei Pinguin Planet Pinsel Pyramide Rakete Rathaus Regenbogen Regenschirm Reptil Rucksack Sandale Sauerstoff Schaukel Schlange Schnecke Schublade Spiegel Spinne Stethoskop Strand Tabelle Tablette Tannenbaum Tastatur Teleskop Teppich Theater Tomate Trompete Vulkan Wasserfall Wecker Werkzeug Zahnarzt Zeitung Zitrone Zwiebel Ventil Vitamin Bakterie Chirurgie Dosierung Fieber Insulin Kapillare Knorpel Membran Nervensystem Pupille Skelett Spritze Thermometer Verband Wirbel Zellkern Blutdruck Herzschlag Schulter Ellenbogen Handgelenk Kniescheibe Allergie Impfung Kreislauf Verdauung Sauerkraut Bauernhof Pferdestall Kirschbaum Sonnenblume Lavendel Orchidee Narzisse Kompost Taschenlampe Schreibtisch Briefkasten Wanderweg Bergsteiger Gipfelkreuz Skipiste Schneemann Weihnachten Geburtstag Hochzeit Abenteuer Geheimnis Erfindung Entdeckung Forschung Wissenschaft Studium Semester Vorlesung Hausarzt Notaufnahme Pflaster Tropfen Kapsel Reagenzglas Pipette Zentrifuge Element Atomkern Elektron Neutron Proton Energie Schwerkraft Magnetfeld Spannung Widerstand Batterie Kondensator Steckdose Antibiotikum Bandage Chemiker Infektion Operation Patient Rezept Therapie Symptom Gewebe Kanone Tunnel Mantel Schiff Segelboot Leinwand Galerie Bildhauer Konzert Trommel Geige Posaune Saxofon Dirigent Sinfonie Ballett Vorhang Zuschauer Programm Reporter Interview Kamerad Freundschaft Familie Mutter Schwester Verwandte Nachmittag Mitternacht Kalenderblatt Jahreszeit Sommerferien Herbstlaub Winterjacke Regenwurm Maulwurf Igel Fuchsbau Hirsch Wildschwein Adler Falke Seehund Walross Krabbe Hummer Muschel Seestern Koralle Aquarium Leuchtfeuer Halbinsel Gebirge Hochebene Wasserlauf Quelle Bachlauf Wiese Getreide Weizenfeld Haferflocken Brotkorb Butter Marmor Granit Diamant Kristall Smaragd Rubin Saphir Silber Kupfer Messing Eisenbahn Bahnsteig Fahrkarte Reisepass Flughafen Hotelzimmer Ferienhaus Zeltplatz Lagerfeuer Schlafsack Wanderkarte Landkarte Kompassnadel Windrose Kreuzung Ampel Parkplatz Tankstelle Werkstatt Schraube Hammerstiel Bohrmaschine Zange Schaufel Gartenzaun Blumenbeet Tulpenzwiebel Rosenstock Apfelkuchen Pfannkuchen Schokolade Bonbon Lakritze Erdnuss Mandel Haselnuss Walnuss Kokosnuss Ananassaft Orangensaft Limonade Kaffeetasse Teekanne Zuckerdose Salzstreuer Pfeffer Petersilie Schnittlauch Basilikum Rosmarin Thymian Oregano Zimtstange Vanille`.split(/\s+/);
+const POOL=[...new Set(WORDS.map(w=>w.toUpperCase()).filter(w=>/^[A-Z]{6,12}$/.test(w)))];
+const ALPH='ABCDEFGHIJKLMNOPRSTUVWZ';
+
+function scramble(w){
+  let best=null,bestFix=99;
+  for(let k=0;k<60;k++){
+    const s=shuffle(w).join('');
+    if(s===w||s[0]===w[0])continue;
+    let fix=0;for(let i=0;i<w.length;i++)if(s[i]===w[i])fix++;
+    if(fix<bestFix){best=s;bestFix=fix}
+    if(fix<=Math.floor(w.length/4))break;
+  }
+  return best||shuffle(w).join('');
+}
+function wfTask(w){
+  const f=w[0];
+  let pool=shuffle([...new Set(w.slice(1))].filter(c=>c!==f));
+  for(const c of shuffle(ALPH))if(pool.length<4&&c!==f&&!pool.includes(c))pool.push(c);
+  const none=Math.random()<0.2;
+  const opts=(none?pool.slice(0,4):[f,...pool.slice(0,3)]).sort();
+  return {w,s:scramble(w),opts,ans:none?4:opts.indexOf(f)};
+}
+
+const WF={
+  id:'wf',title:'Wortflüssigkeit',n:15,secs:20*60,
+  ask:'Mit welchem Buchstaben beginnt das Wort?',
+  levels:[
+    {id:'leicht',name:'Leicht',sub:'6–7 Buchstaben',min:6,max:7},
+    {id:'mittel',name:'Mittel',sub:'8–9 Buchstaben',min:8,max:9},
+    {id:'schwer',name:'Schwer',sub:'10–12 Buchstaben',min:10,max:12}],
+  make(L){return shuffle(POOL.filter(w=>w.length>=L.min&&w.length<=L.max)).slice(0,this.n).map(wfTask)},
+  head:t=>`${t.w.length} Buchstaben`,
+  stim:t=>[...t.s].map(c=>`<span>${c}</span>`).join(''),
+  sol:t=>`Lösungswort: <b><i>${t.w[0]}</i>${t.w.slice(1)}</b>`,
+  row:t=>[t.s,t.w],
+  info:[
+    ['So läuft es im MedAT','15 Aufgaben in 20 Minuten. Jedes Wort ist ein deutsches Hauptwort, die Buchstaben sind vertauscht. Gesucht ist der Anfangsbuchstabe.'],
+    ['Antwort E','Steht der richtige Anfangsbuchstabe nicht bei A–D, ist „Keine der Antwortmöglichkeiten ist richtig“ die Lösung. Das kommt auch hier etwa jedes fünfte Mal vor.'],
+    ['Strategie','Suche zuerst typische Silben (-UNG, -ER, SCH, -HEIT). Hängst du länger als 80 Sekunden, geh weiter und komm später zurück.']]
+};
+
+/* =====================================================
+   Modul: Zahlenfolgen
+   Jede Regel erzeugt 9 Zahlen: 7 sichtbar, 2 gesucht.
+   ===================================================== */
+const sgn=v=>v<0?`−${-v}`:`+${v}`;
+const OPS={'+':(x,v)=>x+v,'−':(x,v)=>x-v,'×':(x,v)=>x*v,':':(x,v)=>x/v};
+function cyc(start,ops){ // ops: [['+',3],['×',2]]
+  const s=[start];
+  for(let i=1;i<9;i++){const [o,v]=ops[(i-1)%ops.length];s.push(OPS[o](s[i-1],v))}
+  return {s,r:(ops.length>1?'Abwechselnd ':'Immer ')+ops.map(([o,v])=>o+v).join(', ')};
+}
+function fromDiffs(start,d){const s=[start];for(const x of d)s.push(s[s.length-1]+x);return s}
+const seqI=(n,f)=>Array.from({length:n},(_,i)=>f(i));
+
+const ZF_GEN={
+  leicht:[
+    ()=>{const d=pick([1,-1,1])*R(2,13);return cyc(R(d<0?60:1,d<0?120:40),[[d<0?'−':'+',Math.abs(d)]])},
+    ()=>{const a=R(3,15);let b=R(2,12);if(b===a)b++;return cyc(R(5,40),[['+',a],['−',b]])},
+    ()=>cyc(R(1,3),[['×',2]]),
+    ()=>{const a=R(1,9);return cyc(R(a+2,a+9),[['×',2],['−',a]])},
+    ()=>{const a=R(2,9);return cyc(R(2,20),[['+',a],['×',2]])}
+  ],
+  mittel:[
+    ()=>{const d0=R(1,6),k=R(1,3);return {s:fromDiffs(R(1,30),seqI(8,i=>d0+i*k)),r:`Der Abstand wächst jedes Mal um ${k} (${sgn(d0)}, ${sgn(d0+k)}, ${sgn(d0+2*k)} …)`}},
+    ()=>{const a=R(1,30),b=R(20,60),d1=pick([1,-1])*R(2,9),d2=pick([1,-1])*R(2,9);
+      return {s:seqI(9,i=>i%2?b+((i-1)/2)*d2:a+(i/2)*d1),r:`Zwei verschränkte Folgen: Zahlen an Position 1, 3, 5 … jeweils ${sgn(d1)}, Zahlen an Position 2, 4, 6 … jeweils ${sgn(d2)}`}},
+    ()=>{const a=R(3,12),b=R(2,9),c=R(2,12);return cyc(R(5,40),[['+',a],['−',b],['+',c]])},
+    ()=>{const a=R(1,8);return cyc(R(2,6),[['×',3],['−',a]])},
+    ()=>{const k=R(1,4);return {s:fromDiffs(R(20,60),seqI(8,i=>(i%2?-1:1)*(i+1)*k)),r:`Abwechselnd plus und minus, Betrag wächst: ${sgn(k)}, ${sgn(-2*k)}, ${sgn(3*k)}, ${sgn(-4*k)} …`}},
+    ()=>{const a=R(2,10);return cyc(R(4,30)*2,[[':',2],['+',a]])}
+  ],
+  schwer:[
+    ()=>{const d0=R(1,3);return {s:fromDiffs(R(1,20),seqI(8,i=>d0*2**i)),r:`Der Abstand verdoppelt sich: ${sgn(d0)}, ${sgn(2*d0)}, ${sgn(4*d0)} …`}},
+    ()=>{const a=R(1,6),b=R(a,8);const s=[a,b];for(let i=2;i<9;i++)s.push(s[i-1]+s[i-2]);return {s,r:'Jede Zahl ist die Summe der beiden vorherigen'}},
+    ()=>{const a=R(2,9),b=R(3,12);return cyc(R(2,9),[['×',2],['+',a],['−',b]])},
+    ()=>{const c=R(1,9),k=R(1,3),d0=R(2,6);return {s:fromDiffs(R(1,25),seqI(8,i=>i%2?c:d0+(i/2)*k)),r:`Abstände abwechselnd wachsend (${sgn(d0)}, ${sgn(d0+k)}, ${sgn(d0+2*k)} …) und immer ${sgn(c)}`}},
+    ()=>{const a=R(1,3),b=R(10,50),d=pick([1,-1])*R(3,9);return {s:seqI(9,i=>i%2?b+((i-1)/2)*d:a*2**(i/2)),r:`Zwei verschränkte Folgen: Position 1, 3, 5 … jeweils ×2, Position 2, 4, 6 … jeweils ${sgn(d)}`}},
+    ()=>{const sg=pick([1,-1]);return {s:fromDiffs(sg>0?R(1,20):R(210,260),seqI(8,i=>sg*(i+1)**2)),r:`Die Abstände sind Quadratzahlen: ${sg>0?'+1, +4, +9, +16 …':'−1, −4, −9, −16 …'}`}},
+    ()=>{const a=R(3,4),b=R(1,9);return cyc(R(3,12)*2,[['×',a],[':',2],['+',b]])}
+  ]
+};
+
+function zfTask(lv){
+  for(let k=0;k<200;k++){
+    const {s,r}=pick(ZF_GEN[lv])();
+    if(!s.every(x=>Number.isInteger(x)&&Math.abs(x)<=999))continue;
+    if(new Set(s).size<5)continue;
+    const [x,y]=[s[7],s[8]];
+    const last=s[6]-s[5]||1;
+    const dl=[1,2,3,Math.abs(last),Math.abs(s[6]-s[4])||4].filter(v=>v>0);
+    const key=p=>p.join('|');
+    const seen=new Set([key([x,y])]),dis=[];
+    const add=p=>{if(!seen.has(key(p))&&p.every(v=>Number.isInteger(v)&&Math.abs(v)<=1500)){seen.add(key(p));dis.push(p)}};
+    add([s[6]+last,s[6]+2*last]); // als ob der letzte Schritt einfach weiterliefe
+    for(const d of shuffle(dl)){add([x,y+d]);add([x+d,y]);add([x-d,y]);add([x,y-d]);add([x+d,y+d])}
+    add([y,x]);
+    const pool=[dis[0],...shuffle(dis.slice(1))];
+    const none=Math.random()<0.2;
+    const ps=none?pool.slice(0,4):[[x,y],...shuffle(pool).slice(0,3)];
+    if(ps.length<4)continue;
+    ps.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);
+    const opts=ps.map(p=>p.map(fmtN).join('  ;  '));
+    return {s,r,opts,ans:none?4:ps.findIndex(p=>p[0]===x&&p[1]===y)};
+  }
+}
+
+const ZF={
+  id:'zf',title:'Zahlenfolgen',n:10,secs:15*60,
+  ask:'Welche zwei Zahlen setzen die Folge fort?',
+  levels:[
+    {id:'leicht',name:'Leicht',sub:'eine Regel'},
+    {id:'mittel',name:'Mittel',sub:'wechselnde Regeln'},
+    {id:'schwer',name:'Schwer',sub:'verschachtelte Regeln'}],
+  make(L){const out=[],keys=new Set();for(let k=0;out.length<this.n&&k<300;k++){const t=zfTask(L.id);if(!t)continue;const key=t.s.join(',');if(!keys.has(key)){keys.add(key);out.push(t)}}return out},
+  head:()=>'7 Zahlen gegeben',
+  numeric:true,
+  stim:t=>t.s.slice(0,7).map(n=>`<span>${fmtN(n)}</span>`).join('')+'<span class="q">?</span><span class="q">?</span>',
+  sol:t=>`Fortsetzung: <b><i>${fmtN(t.s[7])}</i> ; <i>${fmtN(t.s[8])}</i></b><p>Regel: ${t.r}${t.r.endsWith('…')?'':'.'}</p>`,
+  row:t=>[t.s.slice(0,7).map(fmtN).join('  '),`${fmtN(t.s[7])} ; ${fmtN(t.s[8])}`],
+  info:[
+    ['So läuft es im MedAT','10 Aufgaben in 15 Minuten. Gegeben sind 7 Zahlen, gesucht sind die nächsten zwei. Es gibt vier Zahlenpaare und Antwort E „keine ist richtig“.'],
+    ['Typische Regeln','Gleiche Schritte (+5), abwechselnde Rechenarten (+3, ×2), wachsende Abstände, zwei ineinander verschränkte Folgen oder die Summe der beiden Vorgänger.'],
+    ['Strategie','Schreib dir die Abstände zwischen den Zahlen auf. Ergibt das kein Muster, vergleiche jede zweite Zahl. Wachsen die Zahlen schnell, steckt meist ein Mal dahinter.']]
+};
+function fmtN(n){return n<0?'−'+(-n):String(n)}
+
+/* =====================================================
+   Übersicht
+   ===================================================== */
+const MODS={wf:WF,zf:ZF};
+const TILES=[
+  {g:'Basiskenntnistest (BMS)',items:[['Biologie','Zellbiologie, Genetik, Anatomie und Physiologie.'],['Chemie','Atombau, Reaktionen, organische Chemie.'],['Physik','Mechanik, Elektrizität, Optik, Wärmelehre.'],['Mathematik','Gleichungen, Prozent, Einheiten, Geometrie.']]},
+  {g:'Textverständnis',items:[['Textverständnis','Wissenschaftliche Texte lesen und Aussagen prüfen.']]},
+  {g:'Kognitive Fähigkeiten',items:[['Figuren zusammensetzen','Teile zu einer Figur kombinieren.'],['Gedächtnis und Merkfähigkeit','Allergieausweise einprägen und abrufen.'],['Zahlenfolgen','Die nächsten zwei Zahlen einer Reihe finden.','zf'],['Wortflüssigkeit','Vertauschte Buchstaben, gesucht ist der Anfangsbuchstabe.','wf'],['Implikationen erkennen','Logische Schlüsse aus Prämissen ziehen.']]},
+  {g:'Sozial-emotionale Kompetenzen',items:[['Emotionen erkennen','Gefühle in Situationen einschätzen.'],['Soziales Entscheiden','Abwägen in sozialen Dilemmata.']]}
+];
+function renderHome(){
+  $('tiles').innerHTML=TILES.map(g=>`<p class="grp">${g.g}</p><div class="grid">${g.items.map(([t,d,id])=>{
+    if(!id)return `<div class="tile"><h3>${t}</h3><p>${d}</p><span class="tag">Kommt bald</span></div>`;
+    const M=MODS[id],best=store.get(`medat.${id}.best`,{});
+    const txt=M.levels.filter(l=>best[l.id]!=null).map(l=>`${l.name} ${best[l.id]}/${M.n}`).join(' · ');
+    return `<a class="tile live" href="#${id}"><h3>${t}</h3><p>${d}</p><span class="tag">${txt?'Bestwert: '+txt:'Jetzt üben →'}</span></a>`;
+  }).join('')}</div>`).join('');
+}
+
+/* =====================================================
+   Übungs-Engine (gemeinsam für alle Module)
+   ===================================================== */
+let S=null;
+const M=()=>MODS[S.mod];
+function newRound(mod,lv){
+  const Mo=MODS[mod],L=Mo.levels.find(x=>x.id===lv)||Mo.levels[0];
+  const tasks=Mo.make(L).map(t=>({...t,pick:null,shown:false}));
+  S={mod,lv:L.id,tasks,i:0,done:false,review:false,timer:S&&S.mod===mod?S.timer:false,left:Mo.secs,saved:false};
+  store.set(`medat.${mod}.level`,L.id);
+  render();
+}
+function state(t){return t.pick==null?(t.shown?'s':''):(t.pick===t.ans?'r':'f')}
+
+function render(){
+  if(!S)return;
+  const Mo=M();
+  $('qTitle').textContent=Mo.title;
+  $('qAsk').textContent=Mo.ask;
+  $('levels').innerHTML=Mo.levels.map(l=>`<button data-lv="${l.id}" aria-pressed="${l.id===S.lv}">${l.name}<small>${l.sub}</small></button>`).join('');
+  $('info').innerHTML=Mo.info.map(([h,p])=>`<div><h3>${h}</h3><p>${p}</p></div>`).join('');
+  $('useTimer').checked=S.timer;
+  $('timer').hidden=!S.timer;
+  drawTimer();
+  $('play').hidden=S.done&&!S.review;
+  $('result').hidden=!S.done;
+  if(S.done)renderResult();
+  if(!$('play').hidden)renderTask();
+  snap();
+}
+
+function renderTask(){
+  const Mo=M(),t=S.tasks[S.i],n=S.tasks.length;
+  $('dots').innerHTML=S.tasks.map((x,i)=>`<button data-i="${i}" class="${state(x)} ${i===S.i?'cur':''}" aria-label="Aufgabe ${i+1}">${i+1}</button>`).join('');
+  $('taskNo').textContent=`Aufgabe ${S.i+1} von ${n} · ${Mo.head(t)}`;
+  $('stim').className='tiles'+(Mo.numeric?' num':'');
+  $('stim').innerHTML=Mo.stim(t);
+  const locked=t.pick!=null||t.shown;
+  $('opts').innerHTML=[...t.opts,null].map((v,i)=>{
+    let c='opt';
+    if(locked&&i===t.ans)c+=' ok';
+    else if(t.pick===i)c+=' pick';
+    return `<button class="${c}" data-o="${i}" ${locked?'disabled':''}><span class="l">${LET[i]}</span><span class="v ${v?'':'t'}">${v||NONE}</span></button>`;
+  }).join('');
+  const fb=$('fb');
+  if(t.pick!=null){const r=t.pick===t.ans;fb.className='fb '+(r?'r':'f');fb.textContent=r?'Richtig!':`Leider falsch – richtig ist ${LET[t.ans]}.`}
+  else if(t.shown){fb.className='fb';fb.textContent=`Aufgelöst: richtig ist ${LET[t.ans]}.`}
+  else{fb.className='fb';fb.textContent=''}
+  $('sol').hidden=!locked;
+  $('sol').innerHTML=locked?Mo.sol(t):'';
+  $('reveal').disabled=locked;
+  $('prev').disabled=S.i===0;
+  $('next').textContent=S.i===n-1?(S.done?'Zur Auswertung':'Fertig – auswerten'):'Weiter →';
+}
+
+function choose(i){
+  const t=S.tasks[S.i];
+  if(t.pick!=null||t.shown||S.done&&!S.review)return;
+  t.pick=i;render();
+}
+function reveal(){const t=S.tasks[S.i];if(t.pick==null){t.shown=true;render()}}
+function go(d){
+  const j=S.i+d;
+  if(j<0)return;
+  if(j>=S.tasks.length){finish();return}
+  S.i=j;render();
+}
+function finish(){
+  S.done=true;S.review=false;
+  const sc=S.tasks.filter(t=>t.pick===t.ans).length;
+  if(!S.saved){
+    S.saved=true;
+    const k=`medat.${S.mod}.best`,best=store.get(k,{});
+    if(best[S.lv]==null||sc>best[S.lv]){best[S.lv]=sc;store.set(k,best)}
+  }
+  render();
+}
+
+function renderResult(){
+  const Mo=M(),n=S.tasks.length,sc=S.tasks.filter(t=>t.pick===t.ans).length,q=sc/n;
+  $('score').textContent=`${sc}/${n}`;
+  $('meter').style.width=(q*100)+'%';
+  $('verdict').textContent=(q>=0.8?'Stark! Versuch die nächste Stufe.':q>=0.55?'Solide. Schau dir die Fehler unten an.':'Dranbleiben – mit Übung erkennst du Muster schneller.')+(S.timer?` Zeit: ${fmt(Mo.secs-S.left)} min.`:'');
+  $('rows').innerHTML=S.tasks.map((t,i)=>{
+    const st=state(t)||'s';
+    const lab={r:'richtig',f:'falsch',s:t.shown?'aufgelöst':'offen'}[st];
+    const [a,b]=Mo.row(t);
+    return `<div class="row ${st}"><span>${i+1}</span><span class="sc">${a}</span><span class="w">${b}</span><span class="st">${lab} · ${LET[t.ans]}</span></div>`;
+  }).join('');
+}
+
+/* Timer */
+let tick=null;
+const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+function drawTimer(){const el=$('timer');el.textContent=fmt(Math.max(0,S.left));el.classList.toggle('low',S.left<=120)}
+function runTimer(){
+  clearInterval(tick);
+  tick=setInterval(()=>{
+    if(!S||!S.timer||S.done||$('quiz').hidden)return;
+    S.left--;drawTimer();
+    if(S.left<=0){S.left=0;finish()}
+    else if(S.left%10===0)snap();
+  },1000);
+}
+
+/* Ereignisse */
+$('levels').addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(b)newRound(S.mod,b.dataset.lv)});
+$('opts').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(b)choose(+b.dataset.o)});
+$('dots').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){S.i=+b.dataset.i;render()}});
+$('reveal').onclick=reveal;
+$('prev').onclick=()=>go(-1);
+$('next').onclick=()=>go(1);
+$('newRound').onclick=()=>newRound(S.mod,S.lv);
+$('again').onclick=()=>newRound(S.mod,S.lv);
+$('review').onclick=()=>{S.review=true;S.i=0;render()};
+$('useTimer').onchange=e=>{S.timer=e.target.checked;S.left=M().secs;render()};
+addEventListener('keydown',e=>{
+  if($('quiz').hidden||!S||e.ctrlKey||e.metaKey||e.altKey)return;
+  const k=e.key.toUpperCase();
+  if(k.length===1&&LET.includes(k))choose(LET.indexOf(k));
+  else if(k==='L')reveal();
+  else if(e.key==='ArrowRight')go(1);
+  else if(e.key==='ArrowLeft')go(-1);
+  else return;
+  e.preventDefault();
+});
+
+/* Ansicht per Hash */
+function route(){
+  const id=location.hash.slice(1),Mo=MODS[id];
+  $('home').hidden=!!Mo;$('quiz').hidden=!Mo;
+  if(Mo){if(!S||S.mod!==id)newRound(id,store.get(`medat.${id}.level`,'leicht'));else render()}
+  else renderHome();
+  scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+
+function snap(){window.claude?.hot?.snapshot?.(()=>S)}
+function start(d){
+  if(d&&d.tasks){S=d;if(!S.mod)S.mod='wf';if(!MODS[S.mod])S=null}
+  route();
+  runTimer();
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+
+/* Als App installiert: Offline-Speicher aktivieren (im Claude-Fenster nicht möglich) */
+try{if('serviceWorker' in navigator&&/^https:|^http:\/\/(localhost|127\.0\.0\.1)/.test(location.href))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+}
+</script>
+</body>
+</html>
