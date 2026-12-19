@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MedAT Trainer</title>
-<meta name="claude:search" content="Lern-Workspace zur Vorbereitung auf den MedAT-Aufnahmetest mit einer Kachel pro Aufgabentyp. Module: Wortflüssigkeit (vertauschte Buchstaben, Anfangsbuchstabe ankreuzen) und Zahlenfolgen (die nächsten zwei Zahlen einer Reihe finden), jeweils Multiple Choice mit drei Schwierigkeitsstufen, Auflösen-Button, optionalem Timer und Auswertung. Rot-weißes, klares Design mit großen Kacheln.">
+<meta name="claude:search" content="Lern-Workspace zur Vorbereitung auf den MedAT-Aufnahmetest mit einer Kachel pro Aufgabentyp. Module: Wortflüssigkeit (vertauschte, verschiebbare Buchstaben, Anfangsbuchstabe ankreuzen), Zahlenfolgen (die nächsten zwei Zahlen einer Reihe finden) und Figuren zusammensetzen (aus zerschnittenen Teilen die ganze Figur erkennen), jeweils Multiple Choice mit drei Schwierigkeitsstufen, Auflösen-Button, optionalem Timer und Auswertung. Rot-weißes, klares Design mit großen Kacheln.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -89,6 +89,20 @@ label.chk input{width:20px;height:20px;accent-color:#fff}
 .tiles span{width:clamp(40px,6.4vw,62px);aspect-ratio:1;display:grid;place-items:center;border-radius:10px;background:var(--pink);color:var(--redd);font-weight:800;font-size:clamp(22px,3.6vw,34px);box-shadow:0 4px 0 color-mix(in srgb,var(--red) 45%,transparent);font-variant-numeric:tabular-nums}
 .tiles.num span{width:auto;min-width:clamp(48px,7vw,66px);aspect-ratio:auto;height:clamp(48px,7vw,66px);padding:0 10px;font-size:clamp(20px,3vw,30px)}
 .tiles .q{background:transparent;border:2px dashed var(--red);box-shadow:none}
+.tiles.mov span{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.tiles.mov span.sel{outline:3px solid var(--ink);outline-offset:3px}
+.tiles.mov span.drag{position:relative;z-index:3;cursor:grabbing;background:var(--red);color:#fff;box-shadow:0 12px 22px rgba(0,0,0,.25)}
+.tools{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:16px}
+.tools .hint{margin:0;color:var(--mute);font-size:14px}
+.tiles.fig{display:block}
+.fig svg{display:block;width:100%;height:auto;max-height:340px}
+.fig .pc,.sol .pc{fill:var(--red);stroke:var(--redd);stroke-width:1.5;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.sol .pc{stroke:var(--bg);stroke-width:2.5}
+.sol .pc:nth-child(3n+2){fill:var(--redd)}.sol .pc:nth-child(3n){fill:color-mix(in srgb,var(--red) 55%,var(--bg))}
+.solfig{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.solfig svg{width:130px;height:130px;flex:none}
+.opt svg{width:62px;height:62px;display:block}
+.opt svg path{fill:var(--ink)}
 .sol{margin-top:22px;padding:16px 18px;border-radius:14px;background:var(--card)}
 .sol b{font-size:clamp(24px,3.4vw,34px);letter-spacing:.04em}
 .sol b i{font-style:normal;color:var(--red);text-decoration:underline 3px}
@@ -172,6 +186,7 @@ label.chk input{width:20px;height:20px;accent-color:#fff}
         <div>
           <p class="label" id="taskNo">Aufgabe 1</p>
           <div class="tiles" id="stim"></div>
+          <div class="tools" id="tools" hidden></div>
           <div class="sol" id="sol" hidden></div>
           <div class="nav">
             <button class="btn" id="reveal">Auflösen</button>
@@ -227,6 +242,7 @@ const LET='ABCDE', NONE='Keine der Antwortmöglichkeiten ist richtig';
 const WORDS=`Ameise Ananas Apfelbaum Apotheke Arterie Ausflug Autobahn Badewanne Bahnhof Ballon Banane Baustelle Becken Begriff Beispiel Bericht Bibliothek Bleistift Blumentopf Brieftaube Brille Burgruine Computer Dachboden Delfin Diagnose Drache Eichhorn Einladung Eisberg Elefant Erdbeere Fahrrad Fallschirm Fenster Fernseher Feuerwehr Flamingo Flugzeug Forelle Frosch Garten Gedanke Gehirn Gelenk Gemeinde Gewitter Giraffe Gitarre Gletscher Glocke Handschuh Harmonie Hausaufgabe Hebamme Heizung Himbeere Hormon Hubschrauber Hummel Kaktus Kalender Kamera Kaninchen Kapitel Karotte Kartoffel Kastanie Kissen Klavier Knoblauch Knochen Koffer Kompass Kontinent Krankenhaus Krokodil Kuchen Laterne Lawine Leiter Leuchtturm Libelle Lineal Lokomotive Magnet Mandarine Marmelade Matratze Medizin Melodie Mikroskop Muskel Nachbar Nashorn Notizbuch Obstgarten Organismus Orchester Paprika Papagei Pinguin Planet Pinsel Pyramide Rakete Rathaus Regenbogen Regenschirm Reptil Rucksack Sandale Sauerstoff Schaukel Schlange Schnecke Schublade Spiegel Spinne Stethoskop Strand Tabelle Tablette Tannenbaum Tastatur Teleskop Teppich Theater Tomate Trompete Vulkan Wasserfall Wecker Werkzeug Zahnarzt Zeitung Zitrone Zwiebel Ventil Vitamin Bakterie Chirurgie Dosierung Fieber Insulin Kapillare Knorpel Membran Nervensystem Pupille Skelett Spritze Thermometer Verband Wirbel Zellkern Blutdruck Herzschlag Schulter Ellenbogen Handgelenk Kniescheibe Allergie Impfung Kreislauf Verdauung Sauerkraut Bauernhof Pferdestall Kirschbaum Sonnenblume Lavendel Orchidee Narzisse Kompost Taschenlampe Schreibtisch Briefkasten Wanderweg Bergsteiger Gipfelkreuz Skipiste Schneemann Weihnachten Geburtstag Hochzeit Abenteuer Geheimnis Erfindung Entdeckung Forschung Wissenschaft Studium Semester Vorlesung Hausarzt Notaufnahme Pflaster Tropfen Kapsel Reagenzglas Pipette Zentrifuge Element Atomkern Elektron Neutron Proton Energie Schwerkraft Magnetfeld Spannung Widerstand Batterie Kondensator Steckdose Antibiotikum Bandage Chemiker Infektion Operation Patient Rezept Therapie Symptom Gewebe Kanone Tunnel Mantel Schiff Segelboot Leinwand Galerie Bildhauer Konzert Trommel Geige Posaune Saxofon Dirigent Sinfonie Ballett Vorhang Zuschauer Programm Reporter Interview Kamerad Freundschaft Familie Mutter Schwester Verwandte Nachmittag Mitternacht Kalenderblatt Jahreszeit Sommerferien Herbstlaub Winterjacke Regenwurm Maulwurf Igel Fuchsbau Hirsch Wildschwein Adler Falke Seehund Walross Krabbe Hummer Muschel Seestern Koralle Aquarium Leuchtfeuer Halbinsel Gebirge Hochebene Wasserlauf Quelle Bachlauf Wiese Getreide Weizenfeld Haferflocken Brotkorb Butter Marmor Granit Diamant Kristall Smaragd Rubin Saphir Silber Kupfer Messing Eisenbahn Bahnsteig Fahrkarte Reisepass Flughafen Hotelzimmer Ferienhaus Zeltplatz Lagerfeuer Schlafsack Wanderkarte Landkarte Kompassnadel Windrose Kreuzung Ampel Parkplatz Tankstelle Werkstatt Schraube Hammerstiel Bohrmaschine Zange Schaufel Gartenzaun Blumenbeet Tulpenzwiebel Rosenstock Apfelkuchen Pfannkuchen Schokolade Bonbon Lakritze Erdnuss Mandel Haselnuss Walnuss Kokosnuss Ananassaft Orangensaft Limonade Kaffeetasse Teekanne Zuckerdose Salzstreuer Pfeffer Petersilie Schnittlauch Basilikum Rosmarin Thymian Oregano Zimtstange Vanille`.split(/\s+/);
 const POOL=[...new Set(WORDS.map(w=>w.toUpperCase()).filter(w=>/^[A-Z]{6,12}$/.test(w)))];
 const ALPH='ABCDEFGHIJKLMNOPRSTUVWZ';
+let wfSel={t:null,k:-1}; // angetippter Buchstabe (zum Tauschen)
 
 function scramble(w){
   let best=null,bestFix=99;
@@ -257,7 +273,9 @@ const WF={
     {id:'schwer',name:'Schwer',sub:'10–12 Buchstaben',min:10,max:12}],
   make(L){return shuffle(POOL.filter(w=>w.length>=L.min&&w.length<=L.max)).slice(0,this.n).map(wfTask)},
   head:t=>`${t.w.length} Buchstaben`,
-  stim:t=>[...t.s].map(c=>`<span>${c}</span>`).join(''),
+  cls:'mov',
+  stim:t=>[...(t.cur||t.s)].map((c,i)=>`<span data-k="${i}" class="${wfSel.t===t&&wfSel.k===i?'sel':''}">${c}</span>`).join(''),
+  tools:t=>`<button class="btn" data-act="reset" ${t.cur?'':'disabled'}>↺ Zurück auf Anfang</button><p class="hint">Buchstaben ziehen zum Verschieben – oder zwei antippen, um sie zu tauschen.</p>`,
   sol:t=>`Lösungswort: <b><i>${t.w[0]}</i>${t.w.slice(1)}</b>`,
   row:t=>[t.s,t.w],
   info:[
@@ -353,13 +371,129 @@ const ZF={
 function fmtN(n){return n<0?'−'+(-n):String(n)}
 
 /* =====================================================
+   Modul: Figuren zusammensetzen
+   Eine Figur wird mit geraden Schnitten zerteilt, die Teile
+   werden gedreht und verstreut gezeigt.
+   ===================================================== */
+const TAU=Math.PI*2;
+const ngon=(n,r0=-Math.PI/2)=>seqI(n,i=>[Math.cos(r0+i*TAU/n),Math.sin(r0+i*TAU/n)]);
+const arc=(a0,a1,n)=>seqI(n+1,i=>{const a=a0+(a1-a0)*i/n;return [Math.cos(a),Math.sin(a)]});
+const FIG={
+  kreis:['Kreis',()=>ngon(64)],
+  halbkreis:['Halbkreis',()=>arc(Math.PI,TAU,32)],
+  viertel:['Viertelkreis',()=>[[0,0],...arc(-Math.PI/2,0,18)]],
+  dreieck:['Gleichseitiges Dreieck',()=>ngon(3)],
+  rdreieck:['Rechtwinkliges Dreieck',()=>[[0,0],[0,-1.2],[1.9,0]]],
+  quadrat:['Quadrat',()=>[[0,0],[1,0],[1,1],[0,1]]],
+  rechteck:['Rechteck',()=>[[0,0],[2,0],[2,1],[0,1]]],
+  fuenfeck:['Fünfeck',()=>ngon(5)],
+  sechseck:['Sechseck',()=>ngon(6,0)],
+  achteck:['Achteck',()=>ngon(8,Math.PI/8)],
+  trapez:['Trapez',()=>[[0,0],[2.2,0],[1.6,-1],[0.6,-1]]],
+  parallelogramm:['Parallelogramm',()=>[[0,0],[1.7,0],[2.4,-1],[0.7,-1]]],
+  raute:['Raute',()=>[[0,-.62],[1,0],[0,.62],[-1,0]]]
+};
+const FIG_NEAR={kreis:['halbkreis','achteck','sechseck','viertel'],halbkreis:['kreis','viertel','trapez','fuenfeck'],viertel:['halbkreis','kreis','rdreieck','dreieck'],
+  dreieck:['rdreieck','trapez','raute','viertel'],rdreieck:['dreieck','viertel','trapez','parallelogramm'],quadrat:['rechteck','raute','parallelogramm','achteck'],
+  rechteck:['quadrat','parallelogramm','trapez','raute'],fuenfeck:['sechseck','achteck','kreis','trapez'],sechseck:['fuenfeck','achteck','kreis','raute'],
+  achteck:['sechseck','kreis','fuenfeck','quadrat'],trapez:['parallelogramm','dreieck','rechteck','halbkreis'],parallelogramm:['raute','trapez','rechteck','quadrat'],
+  raute:['quadrat','parallelogramm','sechseck','dreieck']};
+
+const area=P=>Math.abs(P.reduce((s,[x,y],i)=>{const [u,v]=P[(i+1)%P.length];return s+x*v-u*y},0))/2;
+const box=P=>{const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]);const x0=Math.min(...xs),y0=Math.min(...ys),x1=Math.max(...xs),y1=Math.max(...ys);return {x0,y0,x1,y1,w:x1-x0,h:y1-y0,cx:(x0+x1)/2,cy:(y0+y1)/2}};
+function norm(P){const b=box(P),s=2/Math.max(b.w,b.h);return P.map(([x,y])=>[(x-b.cx)*s,(y-b.cy)*s])}
+function cut(P,p,d){ // konvexes Vieleck entlang einer Geraden teilen
+  const side=v=>d[0]*(v[1]-p[1])-d[1]*(v[0]-p[0]);
+  const A=[],B=[];
+  for(let i=0;i<P.length;i++){
+    const u=P[i],v=P[(i+1)%P.length],su=side(u),sv=side(v);
+    (su>=0?A:B).push(u);
+    if(su*sv<0){const t=su/(su-sv),x=[u[0]+(v[0]-u[0])*t,u[1]+(v[1]-u[1])*t];A.push(x);B.push(x)}
+  }
+  return [A,B];
+}
+function fzCut(P,k){
+  const tot=area(P),min=tot*0.4/k;
+  for(let tries=0;tries<60;tries++){
+    const ps=[P];let ok=true;
+    while(ok&&ps.length<k){
+      ps.sort((a,b)=>area(b)-area(a));
+      const Q=ps[0],b=box(Q);ok=false;
+      for(let j=0;j<40;j++){
+        const p=[b.cx+(Math.random()-.5)*b.w*.45,b.cy+(Math.random()-.5)*b.h*.45],th=Math.random()*Math.PI;
+        const [A,B]=cut(Q,p,[Math.cos(th),Math.sin(th)]);
+        if(A.length>2&&B.length>2&&area(A)>min&&area(B)>min){ps[0]=A;ps.push(B);ok=true;break}
+      }
+    }
+    if(ok)return ps;
+  }
+}
+const f3=v=>Math.round(v*1000)/1000;
+const pathD=P=>'M'+P.map(([x,y])=>f3(x)+' '+f3(y)).join('L')+'Z';
+const svgOf=(paths,b,pad,lab)=>`<svg viewBox="${f3(b.x0-pad)} ${f3(b.y0-pad)} ${f3(b.w+2*pad)} ${f3(b.h+2*pad)}" role="img" aria-label="${lab}">${paths.map(P=>`<path class="pc" d="${pathD(P)}"/>`).join('')}</svg>`;
+
+function fzLayout(pieces,maxRot){
+  const items=shuffle(pieces).map(Q=>{
+    const c=box(Q),a=(Math.random()*2-1)*maxRot*Math.PI/180,co=Math.cos(a),si=Math.sin(a);
+    const P=Q.map(([x,y])=>{x-=c.cx;y-=c.cy;return [x*co-y*si,x*si+y*co]});
+    return {P,b:box(P)};
+  });
+  const W=Math.max(4.4,...items.map(i=>i.b.w)),gap=.4,rows=[[]];let x=0;
+  for(const it of items){if(x>0&&x+it.b.w>W){rows.push([]);x=0}rows.at(-1).push(it);x+=it.b.w+gap}
+  const out=[];let y=0;
+  for(const row of rows){
+    const h=Math.max(...row.map(i=>i.b.h)),w=row.reduce((s,i)=>s+i.b.w,0)+gap*(row.length-1);
+    let x=(W-w)/2;
+    for(const it of row){const dx=x-it.b.x0,dy=y+(h-it.b.h)/2-it.b.y0;out.push(it.P.map(([px,py])=>[px+dx,py+dy]));x+=it.b.w+gap}
+    y+=h+gap;
+  }
+  return svgOf(out,{x0:0,y0:0,w:W,h:y-gap},.15,`${pieces.length} Teile`);
+}
+const fzSil=key=>{const P=norm(FIG[key][1]());return svgOf([P],{x0:-1,y0:-1,w:2,h:2},.08,'Figur')};
+
+function fzTask(key,L){
+  const P=norm(FIG[key][1]()),k=R(L.pmin,L.pmax);
+  const pieces=fzCut(P,k);
+  if(!pieces)return null;
+  const near=shuffle(FIG_NEAR[key]),far=shuffle(Object.keys(FIG).filter(x=>x!==key&&!FIG_NEAR[key].includes(x)));
+  const nNear=L.id==='leicht'?0:L.id==='mittel'?2:4;
+  const dis=[...near.slice(0,nNear),...far].slice(0,4);
+  const none=Math.random()<0.2;
+  const keys=shuffle(none?dis:[key,...dis.slice(0,3)]);
+  return {f:key,k,pz:fzLayout(pieces,L.rot),sv:svgOf(pieces,box(P),.06,FIG[key][0]),opts:keys.map(fzSil),ans:none?4:keys.indexOf(key)};
+}
+
+const FZ={
+  id:'fz',title:'Figuren zusammensetzen',n:15,secs:20*60,
+  ask:'Welche Figur lässt sich aus den Teilen legen?',
+  levels:[
+    {id:'leicht',name:'Leicht',sub:'3 Teile, kaum gedreht',pmin:3,pmax:3,rot:20},
+    {id:'mittel',name:'Mittel',sub:'4–5 Teile, gedreht',pmin:4,pmax:5,rot:180},
+    {id:'schwer',name:'Schwer',sub:'6–7 Teile, ähnliche Figuren',pmin:6,pmax:7,rot:180}],
+  make(L){
+    const ks=shuffle([...shuffle(Object.keys(FIG)),...shuffle(Object.keys(FIG))].slice(0,this.n)),out=[];
+    for(const key of ks){let t=null;for(let j=0;j<5&&!t;j++)t=fzTask(key,L);if(t)out.push(t)}
+    return out;
+  },
+  head:t=>`${t.k} Teile`,
+  cls:'fig',
+  stim:t=>t.pz,
+  sol:t=>`<div class="solfig">${t.sv}<div>Die Teile ergeben: <b>${FIG[t.f][0]}</b><p>Die Trennlinien zeigen, wo geschnitten wurde.</p></div></div>`,
+  row:t=>[`${t.k} Teile`,FIG[t.f][0]],
+  info:[
+    ['So läuft es im MedAT','15 Aufgaben in 20 Minuten. Eine Figur wurde zerschnitten, die Teile liegen verstreut und gedreht. Gesucht ist die Figur, die sich daraus legen lässt.'],
+    ['Antwort E','Lässt sich keine der Figuren A–D legen, ist „Keine der Antwortmöglichkeiten ist richtig“ die Lösung – auch hier etwa jedes fünfte Mal.'],
+    ['Strategie','Achte auf gebogene Kanten (Teile eines Kreises), rechte Winkel und Ecken, die außen liegen müssen. Setze im Kopf zuerst die größten Teile zusammen.']]
+};
+
+/* =====================================================
    Übersicht
    ===================================================== */
-const MODS={wf:WF,zf:ZF};
+const MODS={wf:WF,zf:ZF,fz:FZ};
 const TILES=[
   {g:'Basiskenntnistest (BMS)',items:[['Biologie','Zellbiologie, Genetik, Anatomie und Physiologie.'],['Chemie','Atombau, Reaktionen, organische Chemie.'],['Physik','Mechanik, Elektrizität, Optik, Wärmelehre.'],['Mathematik','Gleichungen, Prozent, Einheiten, Geometrie.']]},
   {g:'Textverständnis',items:[['Textverständnis','Wissenschaftliche Texte lesen und Aussagen prüfen.']]},
-  {g:'Kognitive Fähigkeiten',items:[['Figuren zusammensetzen','Teile zu einer Figur kombinieren.'],['Gedächtnis und Merkfähigkeit','Allergieausweise einprägen und abrufen.'],['Zahlenfolgen','Die nächsten zwei Zahlen einer Reihe finden.','zf'],['Wortflüssigkeit','Vertauschte Buchstaben, gesucht ist der Anfangsbuchstabe.','wf'],['Implikationen erkennen','Logische Schlüsse aus Prämissen ziehen.']]},
+  {g:'Kognitive Fähigkeiten',items:[['Figuren zusammensetzen','Teile zu einer Figur kombinieren.','fz'],['Gedächtnis und Merkfähigkeit','Allergieausweise einprägen und abrufen.'],['Zahlenfolgen','Die nächsten zwei Zahlen einer Reihe finden.','zf'],['Wortflüssigkeit','Vertauschte Buchstaben, gesucht ist der Anfangsbuchstabe.','wf'],['Implikationen erkennen','Logische Schlüsse aus Prämissen ziehen.']]},
   {g:'Sozial-emotionale Kompetenzen',items:[['Emotionen erkennen','Gefühle in Situationen einschätzen.'],['Soziales Entscheiden','Abwägen in sozialen Dilemmata.']]}
 ];
 function renderHome(){
@@ -406,8 +540,10 @@ function renderTask(){
   const Mo=M(),t=S.tasks[S.i],n=S.tasks.length;
   $('dots').innerHTML=S.tasks.map((x,i)=>`<button data-i="${i}" class="${state(x)} ${i===S.i?'cur':''}" aria-label="Aufgabe ${i+1}">${i+1}</button>`).join('');
   $('taskNo').textContent=`Aufgabe ${S.i+1} von ${n} · ${Mo.head(t)}`;
-  $('stim').className='tiles'+(Mo.numeric?' num':'');
+  $('stim').className='tiles'+(Mo.numeric?' num':'')+(Mo.cls?' '+Mo.cls:'');
   $('stim').innerHTML=Mo.stim(t);
+  $('tools').hidden=!Mo.tools;
+  $('tools').innerHTML=Mo.tools?Mo.tools(t):'';
   const locked=t.pick!=null||t.shown;
   $('opts').innerHTML=[...t.opts,null].map((v,i)=>{
     let c='opt';
@@ -497,6 +633,57 @@ addEventListener('keydown',e=>{
   else return;
   e.preventDefault();
 });
+
+/* Wortflüssigkeit: Buchstaben ziehen oder antippen und tauschen */
+{
+  const st=$('stim');let drag=null;
+  const cur=()=>S.tasks[S.i];
+  const setOrder=str=>{const t=cur();t.cur=str===t.s?null:str;wfSel={t:null,k:-1};renderTask();snap()};
+  st.addEventListener('pointerdown',e=>{
+    if(!S||S.mod!=='wf'||e.button>0)return;
+    const el=e.target.closest('span[data-k]');if(!el)return;
+    e.preventDefault();
+    const r=el.getBoundingClientRect();
+    drag={el,id:e.pointerId,x0:e.clientX,y0:e.clientY,gx:e.clientX-r.left,gy:e.clientY-r.top,moved:false};
+    try{el.setPointerCapture(e.pointerId)}catch(_){}
+  });
+  st.addEventListener('pointermove',e=>{
+    if(!drag||e.pointerId!==drag.id)return;
+    const el=drag.el;
+    if(!drag.moved){
+      if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<6)return;
+      drag.moved=true;el.classList.add('drag');
+      st.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));wfSel={t:null,k:-1};
+    }
+    el.style.transform='';
+    for(const c of st.children){
+      if(c===el)continue;
+      const r=c.getBoundingClientRect();
+      if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top-4&&e.clientY<=r.bottom+4){
+        const kids=[...st.children];
+        if(kids.indexOf(c)>kids.indexOf(el))c.after(el);else c.before(el);
+        break;
+      }
+    }
+    const r=el.getBoundingClientRect();
+    el.style.transform=`translate(${e.clientX-drag.gx-r.left}px,${e.clientY-drag.gy-r.top}px)`;
+  });
+  const end=e=>{
+    if(!drag||e.pointerId!==drag.id)return;
+    const {el,moved}=drag;drag=null;
+    if(moved){setOrder([...st.children].map(c=>c.textContent).join(''));return}
+    if(e.type==='pointercancel')return;
+    const t=cur(),k=+el.dataset.k;
+    if(wfSel.t!==t||wfSel.k<0){wfSel={t,k};el.classList.add('sel');return}
+    if(wfSel.k===k){wfSel={t:null,k:-1};el.classList.remove('sel');return}
+    const a=[...(t.cur||t.s)];[a[wfSel.k],a[k]]=[a[k],a[wfSel.k]];setOrder(a.join(''));
+  };
+  st.addEventListener('pointerup',end);
+  st.addEventListener('pointercancel',end);
+  $('tools').addEventListener('click',e=>{
+    if(e.target.closest('[data-act=reset]')&&S.mod==='wf'){setOrder(cur().s)}
+  });
+}
 
 /* Ansicht per Hash */
 function route(){
